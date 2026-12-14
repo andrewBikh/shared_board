@@ -1,0 +1,33 @@
+/// All the metadata for clip item
+class ClipMetaData {
+  new({required this.dateAdded, required this.size});
+
+  final DateTime dateAdded;
+  final int size;
+}
+
+sealed class ClipItem {
+  new({required this.id, required this.metaData});
+
+  final String id;
+  final ClipMetaData metaData;
+}
+
+class TextItem extends ClipItem {
+  new({required super.id, required super.metaData, required String text});
+
+  int get length => 0;
+}
+
+class ImageItem extends ClipItem {
+  new({required super.id, required super.metaData, required String imageName});
+
+  int get sizeX => 0;
+  int get sizeY => 0;
+}
+
+class FileItem extends ClipItem {
+  new({required super.id, required super.metaData, required String fileName});
+
+  String get extention => '';
+}
