@@ -14,7 +14,8 @@ sealed class ClipItem {
 }
 
 class TextItem extends ClipItem {
-  new({required super.id, required super.metaData, required String text});
+  final String text;
+  new({required super.id, required super.metaData, required this.text});
 
   int get length => 0;
 }

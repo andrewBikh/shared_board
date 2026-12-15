@@ -1,21 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_board/core/style/app_style.dart';
+import 'package:shared_board/core/view_model/clip_item.dart';
 
 enum SlotType { text, image, file, empty }
 
 class Slot extends StatefulWidget {
-  const new({
-    super.key,
-    required this.type,
-    this.isMain = false,
-    this.isHistory = false,
-    this.content,
-  });
+  const new({super.key, this.isHistory = false, this.item});
 
-  final SlotType type;
-  final bool isMain;
   final bool isHistory;
-  final Object? content;
+  final ClipItem? item;
 
   static const double _cardSize = 190;
 
@@ -24,68 +17,70 @@ class Slot extends StatefulWidget {
 }
 
 class _SlotState extends State<Slot> {
-  SlotType? _type;
+  bool _isSyncing = false;
 
-  bool get _isEmpty => widget.type == .empty;
+  bool get _isEmpty => widget.item == null;
+
+  SlotType get type => this._isEmpty
+      ? .empty
+      : switch (widget.item!) {
+          TextItem() => .text,
+          ImageItem() => .image,
+          FileItem() => .file,
+        };
 
   static String _typeToString(SlotType type) => switch (type) {
     .text => 'Text',
     .image => 'image',
     .file => 'file',
     .empty => 'empty',
-  };
+  }.toUpperCase();
 
   @override
   Widget build(BuildContext context) {
-    // TODO Error Handling
-    if ((widget.type == .text && widget.content is! String) ||
-        (widget.type == .image && widget.content is! Image)) {
-      print("There's a problem");
-      throw (Exception);
-    }
+    final titleString = _typeToString(type);
 
-    final titleString = _typeToString(widget.type).toUpperCase();
-
-    final borderColor = switch (widget.type) {
+    final mainColor = switch (type) {
       .text => AppColor.accent,
       .image => AppColor.accentPink,
       .file => AppColor.accentPurple,
       .empty => AppColor.textDisabled,
     };
 
+    final borderColor = _isSyncing ? AppColor.warning : mainColor;
+
     final number = '1';
 
+    // the upper row with content type and position number
     final title = Row(
-      mainAxisAlignment: widget.isMain ? .start : .spaceBetween,
+      mainAxisAlignment: .spaceBetween,
       children: [
-        Text(
-          titleString,
-          style: AppTextStyle.bodyBold.apply(color: borderColor),
-        ),
-        if (!widget.isMain)
-          Text(number, style: AppTextStyle.titleBold), //number
+        Text(titleString, style: AppTextStyle.bodyBold.apply(color: mainColor)),
+        Text(number, style: AppTextStyle.titleBold), //number
       ],
     );
 
+    // body: text, image, or file extention
     final content = Center(
-      child: Text(
-        widget.content as String,
-        textAlign: .justify,
-        maxLines: 6,
-        style: AppTextStyle.bodySmall.apply(overflow: TextOverflow.ellipsis),
-      ),
+      child: switch (widget.item!) {
+        TextItem() => _buildTextContent(widget.item as TextItem),
+        ImageItem() => _buildImageContent(widget.item as ImageItem),
+        FileItem() => _buildFileContent(widget.item as FileItem),
+      },
     );
 
     return Container(
-      width: widget.isMain ? 808 : Slot._cardSize,
-      height: widget.isMain ? 400 : Slot._cardSize,
+      width: Slot._cardSize,
+      height: Slot._cardSize,
       padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       decoration: BoxDecoration(
         //color: AppColor.border,
         border: BoxBorder.all(
           color: borderColor,
           width: 1,
-          style: BorderStyle.solid,
+          style: _isEmpty
+              ? .none // TODO: dashed border when empty
+              : BorderStyle.solid,
         ),
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
@@ -96,6 +91,23 @@ class _SlotState extends State<Slot> {
         children: [title, content],
       ),
     );
+  }
+
+  Widget _buildTextContent(TextItem item) {
+    return Text(
+      item.text,
+      textAlign: .justify,
+      maxLines: 6,
+      style: AppTextStyle.bodySmall.apply(overflow: TextOverflow.ellipsis),
+    );
+  }
+
+  Widget _buildImageContent(ImageItem item) {
+    return Container();
+  }
+
+  Widget _buildFileContent(FileItem item) {
+    return Text(item.extention);
   }
 
   static const String _loremIpsum =
