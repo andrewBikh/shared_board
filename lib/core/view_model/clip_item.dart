@@ -1,6 +1,7 @@
 /// All the metadata for clip item
 class ClipMetaData {
   new({required this.dateAdded, required this.size});
+  new dummy() : dateAdded = DateTime.now(), size = 1;
 
   final DateTime dateAdded;
   final int size;
