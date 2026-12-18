@@ -21,7 +21,7 @@ class IconTextButton extends StatelessWidget {
 
     final buttonStyle = ButtonStyle(
       foregroundColor: widgetStateColorFromMap,
-      backgroundColor: WidgetStateProperty.all(AppColor.background),
+      backgroundColor: WidgetStateProperty.all(null),
       surfaceTintColor: WidgetStateProperty.all(null),
       iconColor: widgetStateColorFromMap,
     );

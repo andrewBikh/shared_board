@@ -6,7 +6,7 @@ import 'package:shared_board/core/widgets/icon_button.dart';
 enum SlotType { text, image, file, empty }
 
 class SharedBoard extends StatefulWidget {
-  const new({super.key, this.isHistory = false, this.item});
+  new({super.key, this.isHistory = false, this.item});
 
   final bool isHistory;
   final ClipItem? item;
@@ -48,8 +48,6 @@ class _SharedBoardState extends State<SharedBoard> {
 
     final borderColor = _isSyncing ? AppColor.warning : mainColor;
 
-    final number = '1';
-
     // the upper row with content type and position number
     final title = Row(
       mainAxisAlignment: .spaceBetween,
@@ -61,7 +59,9 @@ class _SharedBoardState extends State<SharedBoard> {
 
     final buttonList = Column(
       spacing: 8,
-      mainAxisAlignment: .center,
+      mainAxisAlignment: .start,
+      crossAxisAlignment: .start,
+      //mainAxisSize: .min,
       children: [
         IconTextButton(
           icon: Icons.paste,
@@ -92,50 +92,70 @@ class _SharedBoardState extends State<SharedBoard> {
     );
 
     // body: text, image, or file extention
-    final content = Center(
-      child: switch (widget.item!) {
-        TextItem() => _buildTextContent(widget.item as TextItem),
-        ImageItem() => _buildImageContent(widget.item as ImageItem),
-        FileItem() => _buildFileContent(widget.item as FileItem),
-      },
-    );
-
-    final body = Row(
-      mainAxisAlignment: .center,
-      crossAxisAlignment: .start,
-      children: [content, buttonList],
-    );
-
-    return Container(
-      // width: SharedBoard._cardSize,
-      // height: SharedBoard._cardSize,
-      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      decoration: BoxDecoration(
-        //color: AppColor.border,
-        border: BoxBorder.all(
-          color: borderColor,
-          width: 1,
-          style: _isEmpty
-              ? .none // TODO: dashed border when empty
-              : BorderStyle.solid,
+    final content = Expanded(
+      child: Container(
+        padding: const .symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColor.surface,
+          borderRadius: const .all(.circular(16)),
         ),
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        child: switch (widget.item!) {
+          TextItem() => _buildTextContent(widget.item as TextItem),
+          ImageItem() => _buildImageContent(widget.item as ImageItem),
+          FileItem() => _buildFileContent(widget.item as FileItem),
+        },
       ),
-      child: Column(
-        // card body
-        mainAxisAlignment: .start,
-        crossAxisAlignment: .center,
-        children: [title, body],
+    );
+
+    final body = Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisAlignment: .center,
+          crossAxisAlignment: .stretch,
+          children: [content, buttonList],
+        ),
+      ),
+    );
+
+    // card
+    return Expanded(
+      child: Container(
+        alignment: .topLeft,
+        padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+        decoration: BoxDecoration(
+          color: AppColor.backgroundSecondary,
+          border: BoxBorder.all(
+            color: borderColor,
+            width: 1,
+            style: _isEmpty
+                ? .none // TODO: dashed border when empty
+                : BorderStyle.solid,
+          ),
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+        child: Column(
+          // card body
+          //mainAxisSize: .max,
+          mainAxisAlignment: .center,
+          crossAxisAlignment: .center,
+          children: [title, body],
+        ),
       ),
     );
   }
 
   Widget _buildTextContent(TextItem item) {
-    return Text(
-      item.text,
-      textAlign: .justify,
-      maxLines: 6,
-      style: AppTextStyle.bodySmall.apply(overflow: TextOverflow.ellipsis),
+    return Expanded(
+      child: SingleChildScrollView(
+        child: Text(
+          item.text,
+          overflow: .ellipsis,
+          textAlign: .justify,
+          maxLines: 2000,
+          style: TextStyle(inherit: false, color: AppColor.textSecondary),
+        ),
+      ),
     );
   }
 

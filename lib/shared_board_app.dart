@@ -7,12 +7,18 @@ class SharedBoardApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
-    return MaterialApp(
-      home: 
-      Scaffold(
-        body: HomePage(),
+    final body = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: 300,
+        maxHeight: 864,
+        minWidth: 300,
+        maxWidth: 1080,
       ),
+      child: HomePage(),
+    );
+
+    return MaterialApp(
+      home: Scaffold(body: body),
       theme: AppStyle.theme,
     );
   }

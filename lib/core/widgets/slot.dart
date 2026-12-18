@@ -74,7 +74,7 @@ class _SlotState extends State<Slot> {
       height: Slot._cardSize,
       padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       decoration: BoxDecoration(
-        //color: AppColor.border,
+        color: AppColor.backgroundSecondary,
         border: BoxBorder.all(
           color: borderColor,
           width: 1,
@@ -97,7 +97,7 @@ class _SlotState extends State<Slot> {
     return Text(
       item.text,
       textAlign: .justify,
-      maxLines: 6,
+      maxLines: 8,
       style: AppTextStyle.bodySmall.apply(overflow: TextOverflow.ellipsis),
     );
   }
@@ -109,12 +109,4 @@ class _SlotState extends State<Slot> {
   Widget _buildFileContent(FileItem item) {
     return Text(item.extention);
   }
-
-  static const String _loremIpsum =
-      'Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. ' +
-      'In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. I' +
-      'aculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra incep' +
-      'tos himenaeos. \n\nLorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium' +
-      ' tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada ' +
-      'lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.';
 }
