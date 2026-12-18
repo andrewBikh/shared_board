@@ -1,10 +1,10 @@
 /// All the metadata for clip item
 class ClipMetaData {
-  new({required this.dateAdded, required this.size});
-  new dummy() : dateAdded = DateTime.now(), size = 1;
+  new({required this.dateAdded, required this.byteSize});
+  new dummy() : dateAdded = DateTime.now(), byteSize = 1;
 
   final DateTime dateAdded;
-  final int size;
+  final int byteSize;
 }
 
 sealed class ClipItem {
@@ -24,8 +24,8 @@ class TextItem extends ClipItem {
 class ImageItem extends ClipItem {
   new({required super.id, required super.metaData, required String imageName});
 
-  int get sizeX => 0;
-  int get sizeY => 0;
+  int get width => 0;
+  int get height => 0;
 }
 
 class FileItem extends ClipItem {
