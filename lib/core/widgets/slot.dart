@@ -60,13 +60,17 @@ class _SlotState extends State<Slot> {
       ],
     );
 
+    final emptyCard = Text("Empty");
+
     // body: text, image, or file extention
     final content = Center(
-      child: switch (widget.item!) {
-        TextItem() => _buildTextContent(widget.item as TextItem),
-        ImageItem() => _buildImageContent(widget.item as ImageItem),
-        FileItem() => _buildFileContent(widget.item as FileItem),
-      },
+      child: (widget.item == null)
+          ? emptyCard
+          : switch (widget.item!) {
+              TextItem() => _buildTextContent(widget.item as TextItem),
+              ImageItem() => _buildImageContent(widget.item as ImageItem),
+              FileItem() => _buildFileContent(widget.item as FileItem),
+            },
     );
 
     return Container(
