@@ -64,7 +64,7 @@ class _SlotState extends State<Slot> {
 
     // body: text, image, or file extention
     final content = Center(
-      child: (widget.item == null)
+      child: (type == .empty)
           ? emptyCard
           : switch (widget.item!) {
               TextItem() => _buildTextContent(widget.item as TextItem),

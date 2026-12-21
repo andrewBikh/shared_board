@@ -91,6 +91,7 @@ class _SharedBoardState extends State<SharedBoard> {
       ],
     );
 
+    final emptyCard = Text("Empty");
     // body: text, image, or file extention
     final content = Expanded(
       child: Container(
@@ -99,11 +100,13 @@ class _SharedBoardState extends State<SharedBoard> {
           color: AppColor.surface,
           borderRadius: const .all(.circular(16)),
         ),
-        child: switch (widget.item!) {
-          TextItem() => _buildTextContent(widget.item as TextItem),
-          ImageItem() => _buildImageContent(widget.item as ImageItem),
-          FileItem() => _buildFileContent(widget.item as FileItem),
-        },
+        child: (type == .empty)
+            ? emptyCard
+            : switch (widget.item!) {
+                TextItem() => _buildTextContent(widget.item as TextItem),
+                ImageItem() => _buildImageContent(widget.item as ImageItem),
+                FileItem() => _buildFileContent(widget.item as FileItem),
+              },
       ),
     );
 
