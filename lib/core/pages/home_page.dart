@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_board/core/style/app_color.dart';
 import 'package:shared_board/core/view_model/clip_item.dart';
@@ -17,28 +19,26 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    const divider = Expanded(
-      child: Divider(
-        thickness: 1,
-        color: AppColor.border,
-        height: double.infinity,
+  Map<String, List<ClipItem?>> _buildData() {
+    return <String, List<ClipItem?>>{
+      "board": [TextItem.dummy("id")],
+      "memory": List<ClipItem?>.generate(4, (_) => null),
+      "history": List<ClipItem?>.generate(
+        8,
+        (index) => (index < 5) ? TextItem.dummy(index.toString()) : null,
       ),
-    );
-    final List<ClipItem> items = _getHistory(9);
+    };
+  }
 
-    final sharedBoard = Expanded(
-      child: Column(
-        spacing: 5,
-        children: [
-          SectionTitle(title: 'Shared Board'),
-          SharedBoard(item: items[0]),
-        ],
-      ),
+  Widget _buildMemory(List<ClipItem?> items) {
+    return section(
+      SectionTitle(title: "Memory"),
+      Column(spacing: 16, children: [...items.map((item) => Slot(item: item))]),
     );
+  }
 
-    final history = section(
+  Widget _buildHistory(List<ClipItem?> items) {
+    return section(
       SectionTitle(title: 'History'),
       Column(
         spacing: 16,
@@ -49,7 +49,7 @@ class HomePage extends StatelessWidget {
             spacing: 16,
             children: [
               ...items
-                  .sublist(1, 5)
+                  .sublist(0, 4)
                   .map((item) => Slot(isHistory: true, item: item)),
             ],
           ),
@@ -58,13 +58,49 @@ class HomePage extends StatelessWidget {
             spacing: 16,
             children: [
               ...items
-                  .sublist(1, 5)
+                  .sublist(4, 8)
                   .map((item) => Slot(isHistory: true, item: item)),
             ],
           ),
         ],
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = _buildData();
+    if (data['history'] == null ||
+        data['memory'] == null ||
+        data['board'] == null) {
+      throw Exception();
+    }
+
+    const divider = Expanded(
+      child: Divider(
+        thickness: 1,
+        color: AppColor.border,
+        height: double.infinity,
+      ),
+    );
+
+    ClipItem boardItem = ImageItem(
+      id: "id",
+      metaData: .dummy(),
+      imageName: "imageName",
+    );
+
+    final sharedBoard = Expanded(
+      child: Column(
+        spacing: 5,
+        children: [
+          SectionTitle(title: 'Shared Board'),
+          SharedBoard(item: data['board']!.first),
+        ],
+      ),
+    );
+
+    final history = _buildHistory(data["history"]!);
 
     final centerColumn = Expanded(
       child: Column(
@@ -76,13 +112,7 @@ class HomePage extends StatelessWidget {
       ),
     );
 
-    final memory = section(
-      SectionTitle(title: "Memory"),
-      Column(
-        spacing: 16,
-        children: [...items.sublist(1, 5).map((item) => Slot(item: item))],
-      ),
-    );
+    final memory = _buildMemory(data['memory']!);
 
     return Padding(
       padding: const .all(8.0),
@@ -96,42 +126,6 @@ class HomePage extends StatelessWidget {
   }
 
   static Widget get RightBar => Row();
-
-  static List<ClipItem> _getHistory(int length) => List<TextItem>.generate(
-    length,
-    (i) => TextItem(
-      id: "id$i",
-      metaData: ClipMetaData(
-        dateAdded: DateTime.now(),
-        byteSize: _loremIpsum.length,
-      ),
-      text: _loremIpsum,
-    ),
-  );
-
-  static const String _loremIpsum =
-      'Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. ' +
-      'In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. I' +
-      'aculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra incep' +
-      'tos himenaeos. \n\nLorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium' +
-      ' tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada ' +
-      'lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.' +
-      'In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. I' +
-      'aculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra incep' +
-      'tos himenaeos. \n\nLorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium' +
-      ' tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada ' +
-      'lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.' +
-      'Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. ' +
-      'In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. I' +
-      'aculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra incep' +
-      'tos himenaeos. \n\nLorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium' +
-      ' tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada ' +
-      'lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.' +
-      'In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. I' +
-      'aculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra incep' +
-      'tos himenaeos. \n\nLorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium' +
-      ' tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada ' +
-      'lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.';
 
   static String imgUrl =
       "https://s3-alpha.figma.com/hub/file/4093188630/resized/1200x720/561dfe3e-e5f8-415c-9b26-fbdf94897722-cover.png";
